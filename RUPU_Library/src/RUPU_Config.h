@@ -2,8 +2,8 @@
 #define RUPU_CONFIG_H
 
 // --- Configuración RED ---
-#define RUPU_SSID "Antenas B343"
-#define RUPU_PASSWORD "Lab/Antenas"
+//#define RUPU_SSID "fvp"
+//#define RUPU_PASSWORD "nomeacuerdo"
 #define PUERTO_MONITOREO 1234
 #define PUERTO_SUCESOR 1111
 #define PUERTO_LOCAL 1111

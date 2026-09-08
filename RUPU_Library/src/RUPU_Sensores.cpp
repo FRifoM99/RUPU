@@ -65,46 +65,67 @@ void setMaxMin(int i, float aread) {
   }
 }
 
-float getposition(bool direccion){
-  float sensorNormalizado[8];
-  float sum1=0;
-  float area=0;
-  if(direccion){
-    for(byte i=0;i<=7;i++){
-      digitalWrite(25, (i & 0x01) ? HIGH : LOW);
-      digitalWrite(26, (i & 0x02) ? HIGH : LOW);
-      digitalWrite(PIN_LED, (i & 0x04) ? HIGH : LOW);
-      digitalWrite(4, (i & 0x08) ? HIGH : LOW);
-      sensorNormalizado[i]=((1-2*VALOR_LINEA)*100*(analogRead(39)-sensoresMin[i])/(sensoresMax[i]-sensoresMin[i])) + 100*VALOR_LINEA; 
-      if( sensorNormalizado[i]<30){
-        sensorNormalizado[i]=0;
+float getposition(bool frontal) {
+    float sensorNormalizado[8];
+    float sumPonderada = 0;
+    float areaTotal = 0;
+    
+    int indiceReal;
+    int umbralRuido;
+
+    for(byte i = 0; i <= 7; i++){
+      
+      // Determinar qué banco de sensores usar y su umbral de ruido
+      if (frontal) {
+        indiceReal = i;       // Sensores del 0 al 7
+        umbralRuido = 30;
+      } else {
+        indiceReal = i + 8;   // Sensores del 8 al 15
+        umbralRuido = 10;
       }
-    }
-  }
-  else{
-    for(byte i=0;i<=7;i++){
-      digitalWrite(25, ((i+8) & 0x01) ? HIGH : LOW);
-      digitalWrite(26, ((i+8) & 0x02) ? HIGH : LOW);
-      digitalWrite(PIN_LED, ((i+8) & 0x04) ? HIGH : LOW);
-      digitalWrite(4, ((i+8) & 0x08) ? HIGH : LOW);
-      sensorNormalizado[i]=((1-2*VALOR_LINEA)*100*(analogRead(39)-sensoresMin[i+8])/(sensoresMax[i+8]-sensoresMin[i+8])) + 100*VALOR_LINEA; 
-      if( sensorNormalizado[i]<10){
-        sensorNormalizado[i]=0;
+
+      digitalWrite(25, (indiceReal & 0x01) ? HIGH : LOW);
+      digitalWrite(26, (indiceReal & 0x02) ? HIGH : LOW);
+      digitalWrite(2,  (indiceReal & 0x04) ? HIGH : LOW);
+      digitalWrite(4,  (indiceReal & 0x08) ? HIGH : LOW);
+
+      // Mapeo de sensores
+      sensorNormalizado[i] = ((1 - 2 *VALOR_LINEA) * 100 * (analogRead(39) - sensoresMin[indiceReal]) / (sensoresMax[indiceReal] - sensoresMin[indiceReal])) + 100 *VALOR_LINEA; 
+
+      // Aplicar el filtro de ruido
+      if(sensorNormalizado[i] < umbralRuido){
+        sensorNormalizado[i] = 0;
       }
+
+      //centro de masa
+      int ponderacion = (-28 + 8 * i);
+      sumPonderada += sensorNormalizado[i] * ponderacion;
+      areaTotal    += sensorNormalizado[i];
     }
+    
+    static int contadorPerdida = 0;
+    static float ultimaPosicion = 0;
+    const int UMBRAL_PERDIDA = 5; 
+
+    if (areaTotal == 0) { 
+      // No vemos la línea, aumentamos el contador
+      contadorPerdida++;
+      
+      // Si supera el umbral manda la señal de parar
+      if (contadorPerdida >= UMBRAL_PERDIDA) {
+        parar = "si"; 
+      }
+      
+      // Devolvemos la última posición conocida para intentar recuperarnos
+      return ultimaPosicion; 
+      
+    } else { 
+      contadorPerdida = 0; 
+      
+      ultimaPosicion = sumPonderada / areaTotal;
+      return ultimaPosicion; 
+    }  
   }
-  for(int i=0; i<=7;i++){
-    sum1+=sensorNormalizado[i]*(-28+8*i);
-    area+=sensorNormalizado[i];
-  }
-  if(area==0){
-    Serial.println("DEBERIAMOS PARAR");
-    return 0;
-  }
-  else{
-      return sum1/area; 
-  }
-}
 
 void configuracion_sensor_d(){
   Wire.begin();                                                       

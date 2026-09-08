@@ -7,7 +7,7 @@
 #include "RUPU_Config.h"
 #include "RUPU_Globals.h"
 
-void setup_wifi();
+void setup_wifi(const char* rupu_ssid, const char* rupu_password);
 void udp_recep();
 void lectura_estado(int len);
 String configuracion_remota(int len);

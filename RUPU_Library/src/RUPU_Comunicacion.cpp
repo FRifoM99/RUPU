@@ -200,17 +200,20 @@ void udp_monitor() {
   udp.endPacket();
 }
 
-void setup_wifi() {
+const char* wifi_ssid = nullptr;
+const char* wifi_password = nullptr;
+
+void setup_wifi(const char* rupu_ssid, const char* rupu_password) {
   Serial.println();
   Serial.print("Connecting to ");
-  Serial.println(RUPU_SSID);
+  Serial.println(rupu_ssid);
 
-  WiFi.begin(RUPU_SSID, RUPU_PASSWORD);
+  WiFi.begin(rupu_ssid, rupu_password);
 
   while (WiFi.waitForConnectResult() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
-    WiFi.begin(RUPU_SSID, RUPU_PASSWORD);
+    WiFi.begin(rupu_ssid, rupu_password);
   }
 
   Serial.println("");
