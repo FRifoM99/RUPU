@@ -15,7 +15,7 @@ String parar = "si";
 
 double Input_theta = 0, Output_theta = 0;
 double theta_ref = 0;
-double Kp_theta = 2000, Ki_theta = 4500, Kd_theta = 60;
+double Kp_theta = 1100, Ki_theta = 70, Kd_theta = 15;
 
 double Input_vel = 0, Output_vel = 0;
 double Output_vel_ant = 0;

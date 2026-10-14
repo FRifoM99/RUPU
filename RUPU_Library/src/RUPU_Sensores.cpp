@@ -8,8 +8,8 @@ void inicializar_sensores() {
   
   // Inicialización de hardware para encoders
   ESP32Encoder::useInternalWeakPullResistors = puType::up;;
-  encoder_der.attachHalfQuad(5, 23);
-  encoder_izq.attachHalfQuad(18, 19);
+  encoder_der.attachFullQuad(5, 23);
+  encoder_izq.attachFullQuad(18, 19);
   
   configuracion_sensor_d();
 }
